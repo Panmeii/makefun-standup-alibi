@@ -16,7 +16,9 @@ const ALIBI =
   "Sorry I missed standup \u2014 my neighbor's parrot learned to imitate my Slack ping, and I spent all morning replying to a bird.";
 
 // Gate check, run on the exact text before it is written:
-// one line, 1-180 characters, not only white space.
+// one line, 1-180 characters, not only white space, and on-topic:
+// the line must actually name the standup/meeting it excuses, so a
+// well-formed but off-topic line can never pass as an alibi.
 function verifyGate(text: string): void {
   const chars = [...text].length;
   if (chars < 1 || chars > 180) {
@@ -27,6 +29,9 @@ function verifyGate(text: string): void {
   }
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry must be a single line");
+  }
+  if (!/\b(standup|stand-up|meeting|scrum)\b/i.test(text)) {
+    throw new Error("entry must name the standup/meeting it excuses");
   }
 }
 
